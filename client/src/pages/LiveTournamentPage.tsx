@@ -167,9 +167,6 @@ export default function LiveTournamentPage() {
       setRegError('');
       const result = await api.post<{ entry: Entry; ticket: any }>(`/tournaments/${id}/entries`, { playerId });
       setTicket(result.ticket);
-      if (tournament?.auto_seating) {
-        await api.post(`/tournaments/${id}/tables/auto-seat`);
-      }
       loadTournament();
     } catch (err: any) {
       setRegError(err.message);

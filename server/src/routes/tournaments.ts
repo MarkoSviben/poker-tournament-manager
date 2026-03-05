@@ -69,6 +69,10 @@ router.post('/', (req: AuthRequest, res: Response) => {
     blindStructureId, autoSeating !== false ? 1 : 0
   );
 
+  // Auto-create first table
+  db.prepare('INSERT INTO tournament_tables (tournament_id, table_number) VALUES (?, 1)')
+    .run(result.lastInsertRowid);
+
   const tournament = db.prepare('SELECT * FROM tournaments WHERE id = ?').get(result.lastInsertRowid);
   res.status(201).json(tournament);
 });

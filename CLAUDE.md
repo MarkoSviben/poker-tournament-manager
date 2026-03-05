@@ -18,49 +18,53 @@ cd client && npx tsc --noEmit
 # Lint frontend
 cd client && npm run lint
 
-# Build
-cd server && npm run build
-cd client && npm run build
+# Build for production
+cd server && npm run build    # outputs to server/dist/
+cd client && npm run build    # outputs to client/dist/
 ```
 
-### Environment Variables
+## Environment Variables
 
-- **Server**: `GOOGLE_CLIENT_ID` — Google OAuth Client ID (required for auth)
-- **Client**: `VITE_GOOGLE_CLIENT_ID` — same Google OAuth Client ID (used by `@react-oauth/google`)
-
-Admin accounts are managed directly in the database (`admins` table with `google_email`). No self-registration.
+- `PORT` — server port (default 3001)
+- `HOST` — server bind address (default 0.0.0.0)
+- `DATA_DIR` — SQLite storage directory (default `server/data/`)
+- `JWT_SECRET` — JWT signing secret (change in production!)
 
 ## Architecture
 
-Full-stack TypeScript poker tournament director app. React + Vite frontend, Express + SQLite backend.
+Full-stack TypeScript poker tournament director. React + Vite frontend, Express + SQLite backend.
 
 ### Backend (`server/src/`)
 
-- **Entry**: `index.ts` — Express app, mounts all route groups under `/api`
-- **Database**: SQLite via `better-sqlite3`, file at `server/data/poker.db`. Schema defined in `db/migrations.ts`, runs automatically on startup with ALTER TABLE migrations for schema evolution
-- **Auth**: Google OAuth on login (`/api/auth/google` verifies Google ID token), then JWT tokens (8h expiry) via `middleware/auth.ts`. All routes except auth use `authMiddleware`
-- **Routes**: Each file handles one resource. Tournament routes (`tournaments.ts`) manage the state machine; entry routes (`entries.ts`) handle registration, elimination, rebuy, addon with automatic ticket generation
-- **Services**: `seating.ts` (table rebalancing), `prizePool.ts` (prize calculations)
+- **Entry**: `index.ts` — Express app, mounts routes under `/api`, serves built frontend as static files in production
+- **Database**: SQLite via `better-sqlite3`. Schema in `db/migrations.ts` with ALTER TABLE migrations for evolution. DB path configurable via `DATA_DIR` env var
+- **Auth**: Username + password with bcrypt. JWT tokens (8h expiry) via `middleware/auth.ts`. Super admin (id=1) seeded on first run (`marko1701` / `Admin3451`)
+- **Route mounting**: entries, tables, payouts, tickets all mount under `/api/tournaments` alongside the main tournaments router
 
 ### Frontend (`client/src/`)
 
-- **Routing**: React Router in `App.tsx`. All routes wrapped in `ProtectedRoute` except `/login`. Display page has no Header/AppLayout
-- **State**: AuthContext for global auth. Pages manage their own state via `useState` + direct `api.get/post` calls
-- **API client**: `api/client.ts` — fetch wrapper that auto-injects JWT from localStorage, redirects to `/login` on 401
-- **Auth**: Google Sign-In via `@react-oauth/google`. `GoogleOAuthProvider` wraps app in `main.tsx`
-- **Timer**: `hooks/useTimer.ts` — computes countdown from server timestamps (`level_started_at` + `elapsed_seconds_before_current`). Client ticks locally with `setInterval(1s)`, syncs via polling every 5s
+- **Routing**: React Router in `App.tsx`. All routes wrapped in `ProtectedRoute` except `/login`. Display and Tables pages have no Header/AppLayout (open in separate windows)
+- **State**: AuthContext for global auth. Pages manage own state via `useState` + `api` calls
+- **API client**: `api/client.ts` — fetch wrapper, auto-injects JWT from localStorage, redirects to `/login` on 401
+- **Timer**: `hooks/useTimer.ts` — client-side countdown from server timestamps, ticks locally every 1s, syncs via polling every 5s
 
 ### Tournament State Machine
 
 `registration` → `running` ↔ `paused` → `finished`
 
-Timer state tracked via three fields: `level_started_at` (ISO timestamp), `elapsed_seconds_before_current` (accumulated seconds from prior levels), `level_elapsed_on_pause` (seconds consumed in current level when paused). On resume, `level_started_at` is backdated to preserve timer continuity.
+Timer tracked via: `level_started_at` (ISO timestamp), `elapsed_seconds_before_current` (accumulated seconds from prior levels), `level_elapsed_on_pause` (seconds in current level when paused). On resume, `level_started_at` is backdated to preserve continuity.
 
 ### Key Conventions
 
-- All money values stored in **cents** (integers) in the database, formatted as dollars on frontend
-- Ticket numbers are **per-tournament** (not global auto-increment)
-- Addon has a per-player counter ("ADD-ON #1", "#2"...), rebuy does not
-- Max 9 players per table; auto-seating uses round-robin distribution
-- CSS uses custom properties (`--casino-dark`, `--casino-green`, `--casino-gold`, etc.) defined in `client/src/index.css`
-- UI language is English
+- All money stored in **cents** (integers). Frontend formats: `(cents / 100).toFixed(2)`. Forms multiply by 100
+- Ticket numbers are **per-tournament** sequential, not global
+- Addon has per-player counter ("ADD-ON #1", "#2"...); rebuy does not
+- Max 9 players per table; auto-seating uses round-robin
+- All data (players, tournaments, blind structures) scoped by `admin_id` — each admin sees only their own data
+- Super admin (id=1) has exclusive access to `/admin` routes and page
+- CSS custom properties (`--casino-dark`, `--casino-green`, `--casino-gold`, `--casino-red`, `--casino-felt`) defined in `client/src/index.css`
+- Client TypeScript uses `verbatimModuleSyntax` — type imports must use `import { type Foo }`
+
+### Deployment
+
+Dockerized for Railway. Server serves both API (`/api/*`) and built frontend (static files from `client/dist/`). SQLite persisted via mounted volume at `/data`. Health check at `GET /health` (no auth).

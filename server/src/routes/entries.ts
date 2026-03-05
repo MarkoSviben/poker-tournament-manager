@@ -38,6 +38,43 @@ router.post('/:tournamentId/entries', (req: AuthRequest, res: Response) => {
       'INSERT INTO tickets (tournament_id, entry_id, ticket_type, ticket_number, amount) VALUES (?, ?, ?, ?, ?)'
     ).run(tournamentId, entryResult.lastInsertRowid, 'buyin', ticketNum, t.buyin_amount);
 
+    // Auto-seat if enabled
+    if (t.auto_seating && !tableId) {
+      let tables = db.prepare('SELECT * FROM tournament_tables WHERE tournament_id = ? ORDER BY table_number').all(tournamentId) as any[];
+
+      if (tables.length === 0) {
+        db.prepare('INSERT INTO tournament_tables (tournament_id, table_number) VALUES (?, 1)').run(tournamentId);
+        tables = db.prepare('SELECT * FROM tournament_tables WHERE tournament_id = ? ORDER BY table_number').all(tournamentId) as any[];
+      }
+
+      // Find table with fewest players that's not full
+      const tableCounts = tables.map((tbl: any) => {
+        const count = db.prepare(
+          'SELECT COUNT(*) as count FROM tournament_entries WHERE table_id = ? AND status = ?'
+        ).get(tbl.id, 'active') as any;
+        return { ...tbl, count: count.count };
+      });
+      tableCounts.sort((a: any, b: any) => a.count - b.count);
+
+      let targetTable = tableCounts.find((tbl: any) => tbl.count < 9);
+      if (!targetTable) {
+        const newNum = tableCounts.length + 1;
+        const newResult = db.prepare('INSERT INTO tournament_tables (tournament_id, table_number) VALUES (?, ?)').run(tournamentId, newNum);
+        targetTable = { id: newResult.lastInsertRowid, count: 0 };
+      }
+
+      // Find available seat
+      const usedSeats = db.prepare(
+        'SELECT seat_number FROM tournament_entries WHERE table_id = ? AND status = ?'
+      ).all(targetTable.id, 'active') as any[];
+      const usedSet = new Set(usedSeats.map((s: any) => s.seat_number));
+      let seat = 1;
+      while (usedSet.has(seat)) seat++;
+
+      db.prepare('UPDATE tournament_entries SET table_id = ?, seat_number = ? WHERE id = ?')
+        .run(targetTable.id, seat, entryResult.lastInsertRowid);
+    }
+
     return { entryId: entryResult.lastInsertRowid, ticketId: ticketResult.lastInsertRowid };
   });
 

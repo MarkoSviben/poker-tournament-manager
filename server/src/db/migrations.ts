@@ -157,9 +157,9 @@ export function runMigrations() {
     db.exec("UPDATE admins SET email = username || '@local' WHERE email IS NULL");
   }
 
-  // Seed super admin if no admins exist
-  const adminCount = db.prepare('SELECT COUNT(*) as count FROM admins').get() as { count: number };
-  if (adminCount.count === 0) {
+  // Ensure super admin marko1701 exists
+  const existing = db.prepare('SELECT id FROM admins WHERE username = ?').get('marko1701');
+  if (!existing) {
     const bcrypt = require('bcryptjs');
     const hash = bcrypt.hashSync('Admin3451', 10);
     db.prepare('INSERT INTO admins (email, username, password_hash, display_name) VALUES (?, ?, ?, ?)')

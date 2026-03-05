@@ -36,10 +36,7 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-[var(--casino-dark)] px-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-[var(--casino-gold)] tracking-wider mb-2">
-            Poker Tournament
-          </h1>
-          <p className="text-[var(--casino-gold)]/70 text-lg">Manager</p>
+          <img src="/logo.png" alt="Poker Tournament Manager" className="h-24 mx-auto mb-4 object-contain" />
         </div>
 
         <div className="bg-[var(--casino-green)] rounded-xl p-8 border border-[var(--casino-gold)]/20 shadow-2xl">
