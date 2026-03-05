@@ -7,6 +7,8 @@ interface BlindStructure {
   name: string;
 }
 
+const inputClass = "w-full bg-white/5 border border-gray-700/50 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:border-[var(--casino-gold)] focus:outline-none focus:bg-white/[0.07] transition-all";
+
 export default function CreateTournamentPage() {
   const navigate = useNavigate();
   const [structures, setStructures] = useState<BlindStructure[]>([]);
@@ -65,68 +67,66 @@ export default function CreateTournamentPage() {
     }
   };
 
-  const inputClass = "w-full bg-[var(--casino-dark)] border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:border-[var(--casino-gold)] focus:outline-none";
-
   return (
-    <div className="max-w-2xl mx-auto p-6">
+    <div className="max-w-2xl mx-auto p-6 animate-[fadeIn_0.3s_ease-out]">
       <h1 className="text-2xl font-bold text-white mb-6">New Tournament</h1>
 
-      <div className="bg-[var(--casino-green)] rounded-xl p-6 border border-[var(--casino-gold)]/20">
-        {error && <div className="bg-[var(--casino-red)]/20 text-[var(--casino-red)] px-3 py-2 rounded mb-4 text-sm">{error}</div>}
+      <div className="bg-[var(--casino-green)]/60 backdrop-blur-sm rounded-2xl p-7 border border-white/[0.06] shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
+        {error && <div className="bg-[var(--casino-red)]/10 border border-[var(--casino-red)]/30 text-[var(--casino-red)] px-4 py-2.5 rounded-xl mb-5 text-sm animate-[fadeIn_0.2s_ease-out]">{error}</div>}
 
         <form onSubmit={submit} className="space-y-5">
           <div>
-            <label className="block text-sm text-gray-400 mb-1">Tournament Name</label>
-            <input type="text" value={form.name} onChange={e => set('name', e.target.value)} className={inputClass} required />
+            <label className="block text-xs text-gray-400 mb-1.5 font-medium uppercase tracking-wider">Tournament Name</label>
+            <input type="text" value={form.name} onChange={e => set('name', e.target.value)} className={inputClass} placeholder="e.g. Friday Night Poker" required />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Buy-in ($)</label>
+              <label className="block text-xs text-gray-400 mb-1.5 font-medium uppercase tracking-wider">Buy-in ($)</label>
               <input type="number" step="0.01" value={form.buyinAmount} onChange={e => set('buyinAmount', e.target.value)} className={inputClass} required />
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Starting Chips</label>
+              <label className="block text-xs text-gray-400 mb-1.5 font-medium uppercase tracking-wider">Starting Chips</label>
               <input type="number" value={form.startingChips} onChange={e => set('startingChips', e.target.value)} className={inputClass} required />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm text-gray-400 mb-1">GTD Prize Pool ($)</label>
-              <input type="number" step="0.01" value={form.gtd} onChange={e => set('gtd', e.target.value)} className={inputClass} />
+              <label className="block text-xs text-gray-400 mb-1.5 font-medium uppercase tracking-wider">GTD Prize Pool ($)</label>
+              <input type="number" step="0.01" value={form.gtd} onChange={e => set('gtd', e.target.value)} className={inputClass} placeholder="0" />
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Rake (%)</label>
-              <input type="number" step="0.1" value={form.rakePercent} onChange={e => set('rakePercent', e.target.value)} className={inputClass} />
+              <label className="block text-xs text-gray-400 mb-1.5 font-medium uppercase tracking-wider">Rake (%)</label>
+              <input type="number" step="0.1" value={form.rakePercent} onChange={e => set('rakePercent', e.target.value)} className={inputClass} placeholder="0" />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm text-gray-400 mb-1">Blind Structure</label>
+            <label className="block text-xs text-gray-400 mb-1.5 font-medium uppercase tracking-wider">Blind Structure</label>
             <select value={form.blindStructureId} onChange={e => set('blindStructureId', e.target.value)} className={inputClass} required>
               <option value="">Select...</option>
               {structures.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
             {structures.length === 0 && (
-              <p className="text-xs text-[var(--casino-red)] mt-1">No blind structures found. Create one first.</p>
+              <p className="text-xs text-[var(--casino-red)] mt-2">No blind structures found. Create one first.</p>
             )}
           </div>
 
           {/* Rebuy */}
-          <div className="border border-gray-700 rounded-lg p-4">
-            <label className="flex items-center gap-2 text-white mb-3">
-              <input type="checkbox" checked={form.rebuyEnabled} onChange={e => set('rebuyEnabled', e.target.checked)} className="accent-[var(--casino-gold)]" />
-              Enable Rebuys
+          <div className={`rounded-xl p-4 border transition-all ${form.rebuyEnabled ? 'bg-[var(--casino-gold)]/5 border-[var(--casino-gold)]/20' : 'bg-white/[0.02] border-white/[0.06]'}`}>
+            <label className="flex items-center gap-2.5 text-white mb-3 cursor-pointer">
+              <input type="checkbox" checked={form.rebuyEnabled} onChange={e => set('rebuyEnabled', e.target.checked)} className="accent-[var(--casino-gold)] w-4 h-4" />
+              <span className="font-medium text-sm">Enable Rebuys</span>
             </label>
             {form.rebuyEnabled && (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-4 animate-[fadeIn_0.2s_ease-out]">
                 <div>
-                  <label className="block text-xs text-gray-500 mb-1">Rebuy Cost ($)</label>
+                  <label className="block text-xs text-gray-500 mb-1 uppercase tracking-wider">Rebuy Cost ($)</label>
                   <input type="number" step="0.01" value={form.rebuyCost} onChange={e => set('rebuyCost', e.target.value)} className={inputClass} />
                 </div>
                 <div>
-                  <label className="block text-xs text-gray-500 mb-1">Rebuy Chips</label>
+                  <label className="block text-xs text-gray-500 mb-1 uppercase tracking-wider">Rebuy Chips</label>
                   <input type="number" value={form.rebuyChips} onChange={e => set('rebuyChips', e.target.value)} className={inputClass} />
                 </div>
               </div>
@@ -134,19 +134,19 @@ export default function CreateTournamentPage() {
           </div>
 
           {/* Addon */}
-          <div className="border border-gray-700 rounded-lg p-4">
-            <label className="flex items-center gap-2 text-white mb-3">
-              <input type="checkbox" checked={form.addonEnabled} onChange={e => set('addonEnabled', e.target.checked)} className="accent-[var(--casino-gold)]" />
-              Enable Add-ons
+          <div className={`rounded-xl p-4 border transition-all ${form.addonEnabled ? 'bg-[var(--casino-gold)]/5 border-[var(--casino-gold)]/20' : 'bg-white/[0.02] border-white/[0.06]'}`}>
+            <label className="flex items-center gap-2.5 text-white mb-3 cursor-pointer">
+              <input type="checkbox" checked={form.addonEnabled} onChange={e => set('addonEnabled', e.target.checked)} className="accent-[var(--casino-gold)] w-4 h-4" />
+              <span className="font-medium text-sm">Enable Add-ons</span>
             </label>
             {form.addonEnabled && (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-4 animate-[fadeIn_0.2s_ease-out]">
                 <div>
-                  <label className="block text-xs text-gray-500 mb-1">Add-on Cost ($)</label>
+                  <label className="block text-xs text-gray-500 mb-1 uppercase tracking-wider">Add-on Cost ($)</label>
                   <input type="number" step="0.01" value={form.addonCost} onChange={e => set('addonCost', e.target.value)} className={inputClass} />
                 </div>
                 <div>
-                  <label className="block text-xs text-gray-500 mb-1">Add-on Chips</label>
+                  <label className="block text-xs text-gray-500 mb-1 uppercase tracking-wider">Add-on Chips</label>
                   <input type="number" value={form.addonChips} onChange={e => set('addonChips', e.target.value)} className={inputClass} />
                 </div>
               </div>
@@ -155,13 +155,13 @@ export default function CreateTournamentPage() {
 
           {/* Seating */}
           <div>
-            <label className="block text-sm text-gray-400 mb-2">Table Seating</label>
+            <label className="block text-xs text-gray-400 mb-2.5 font-medium uppercase tracking-wider">Table Seating</label>
             <div className="flex gap-4">
-              <label className="flex items-center gap-2 text-white">
+              <label className="flex items-center gap-2 text-white cursor-pointer text-sm">
                 <input type="radio" checked={form.autoSeating} onChange={() => set('autoSeating', true)} className="accent-[var(--casino-gold)]" />
                 Automatic
               </label>
-              <label className="flex items-center gap-2 text-white">
+              <label className="flex items-center gap-2 text-white cursor-pointer text-sm">
                 <input type="radio" checked={!form.autoSeating} onChange={() => set('autoSeating', false)} className="accent-[var(--casino-gold)]" />
                 Manual
               </label>
@@ -170,7 +170,7 @@ export default function CreateTournamentPage() {
 
           <button
             type="submit"
-            className="w-full bg-[var(--casino-gold)] text-[var(--casino-dark)] font-semibold py-3 rounded-lg hover:bg-[var(--casino-gold-light)] transition-colors text-lg"
+            className="w-full bg-[var(--casino-gold)] text-[var(--casino-dark)] font-bold py-3.5 rounded-xl hover:bg-[var(--casino-gold-light)] transition-all shadow-lg hover:shadow-[0_0_30px_rgba(212,175,55,0.2)] active:scale-[0.98] text-sm uppercase tracking-wider"
           >
             Create Tournament
           </button>

@@ -14,7 +14,7 @@ export default function Header() {
   ];
 
   return (
-    <header className="bg-[var(--casino-green)] border-b border-[var(--casino-gold)]/30 px-4 py-3">
+    <header className="bg-[var(--casino-green)]/80 backdrop-blur-xl border-b border-white/[0.06] px-4 py-3 shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <div className="flex items-center gap-6">
           <Link to="/" className="flex items-center gap-2">
@@ -26,10 +26,10 @@ export default function Header() {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`px-3 py-1.5 rounded text-sm transition-colors ${
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all ${
                   location.pathname === item.path
-                    ? 'bg-[var(--casino-gold)]/20 text-[var(--casino-gold)]'
-                    : 'text-gray-300 hover:text-white hover:bg-white/5'
+                    ? 'bg-[var(--casino-gold)]/15 text-[var(--casino-gold)] shadow-[inset_0_-2px_0_var(--casino-gold)]'
+                    : 'text-gray-400 hover:text-white hover:bg-white/5'
                 }`}
               >
                 {item.label}
@@ -41,7 +41,7 @@ export default function Header() {
           <span className="text-sm text-gray-400">{admin?.displayName}</span>
           <button
             onClick={logout}
-            className="text-sm text-gray-400 hover:text-[var(--casino-red)] transition-colors"
+            className="text-sm text-gray-500 hover:text-[var(--casino-red)] transition-colors"
           >
             Logout
           </button>
@@ -53,10 +53,10 @@ export default function Header() {
           <Link
             key={item.path}
             to={item.path}
-            className={`px-3 py-1.5 rounded text-sm whitespace-nowrap transition-colors ${
+            className={`px-3 py-1.5 rounded-lg text-sm whitespace-nowrap transition-all ${
               location.pathname === item.path
-                ? 'bg-[var(--casino-gold)]/20 text-[var(--casino-gold)]'
-                : 'text-gray-300 hover:text-white'
+                ? 'bg-[var(--casino-gold)]/15 text-[var(--casino-gold)]'
+                : 'text-gray-400 hover:text-white'
             }`}
           >
             {item.label}

@@ -8,6 +8,11 @@
   --casino-gold-light: #f0d060;
   --casino-red: #c0392b;
   --casino-felt: #1e4d2b;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 20px rgba(212, 175, 55, 0.15);
 }
 
 body {
@@ -20,6 +25,31 @@ body {
 a {
   text-decoration: none;
   color: inherit;
+}
+
+button, a, input, select {
+  transition: all 0.2s ease;
+}
+
+input:focus, select:focus {
+  border-color: var(--casino-gold) !important;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+  outline: none;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 10px rgba(212, 175, 55, 0.1); }
+  50% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.3); }
 }
 
 ::-webkit-scrollbar { width: 8px; }

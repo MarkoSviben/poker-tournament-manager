@@ -166,4 +166,39 @@ export function runMigrations() {
       .run('marko@poker.local', 'marko1701', hash, 'Marko');
     console.log('Super admin created: username=marko1701');
   }
+
+  // Seed "Turbo" blind structure template for super admin
+  const superAdmin = db.prepare('SELECT id FROM admins WHERE username = ?').get('marko1701') as any;
+  if (superAdmin) {
+    const existingTurbo = db.prepare('SELECT id FROM blind_structures WHERE admin_id = ? AND name = ?').get(superAdmin.id, 'Turbo');
+    if (!existingTurbo) {
+      const result = db.prepare('INSERT INTO blind_structures (admin_id, name) VALUES (?, ?)').run(superAdmin.id, 'Turbo');
+      const structureId = result.lastInsertRowid;
+      const turboLevels = [
+        { order: 1,  sb: 25,    bb: 50,     ante: 0,    duration: 10, isBreak: 0 },
+        { order: 2,  sb: 50,    bb: 100,    ante: 0,    duration: 10, isBreak: 0 },
+        { order: 3,  sb: 75,    bb: 150,    ante: 0,    duration: 10, isBreak: 0 },
+        { order: 4,  sb: 100,   bb: 200,    ante: 25,   duration: 10, isBreak: 0 },
+        { order: 5,  sb: 150,   bb: 300,    ante: 25,   duration: 10, isBreak: 0 },
+        { order: 6,  sb: 200,   bb: 400,    ante: 50,   duration: 10, isBreak: 0 },
+        { order: 7,  sb: 0,     bb: 0,      ante: 0,    duration: 10, isBreak: 1 }, // Break
+        { order: 8,  sb: 300,   bb: 600,    ante: 75,   duration: 10, isBreak: 0 },
+        { order: 9,  sb: 400,   bb: 800,    ante: 100,  duration: 10, isBreak: 0 },
+        { order: 10, sb: 500,   bb: 1000,   ante: 100,  duration: 10, isBreak: 0 },
+        { order: 11, sb: 700,   bb: 1400,   ante: 200,  duration: 10, isBreak: 0 },
+        { order: 12, sb: 1000,  bb: 2000,   ante: 200,  duration: 10, isBreak: 0 },
+        { order: 13, sb: 0,     bb: 0,      ante: 0,    duration: 10, isBreak: 1 }, // Break
+        { order: 14, sb: 1500,  bb: 3000,   ante: 300,  duration: 10, isBreak: 0 },
+        { order: 15, sb: 2000,  bb: 4000,   ante: 500,  duration: 10, isBreak: 0 },
+        { order: 16, sb: 3000,  bb: 6000,   ante: 500,  duration: 10, isBreak: 0 },
+        { order: 17, sb: 4000,  bb: 8000,   ante: 1000, duration: 10, isBreak: 0 },
+        { order: 18, sb: 5000,  bb: 10000,  ante: 1000, duration: 10, isBreak: 0 },
+      ];
+      const insertLevel = db.prepare('INSERT INTO blind_levels (structure_id, level_order, small_blind, big_blind, ante, duration_minutes, is_break) VALUES (?, ?, ?, ?, ?, ?, ?)');
+      for (const l of turboLevels) {
+        insertLevel.run(structureId, l.order, l.sb, l.bb, l.ante, l.duration, l.isBreak);
+      }
+      console.log('Turbo blind structure template created');
+    }
+  }
 }

@@ -57,14 +57,14 @@ export default function TicketPreview({ ticket, tournamentName, startingChips, o
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white text-black rounded-lg p-6 max-w-sm w-full" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div className="bg-white text-black rounded-2xl p-6 max-w-sm w-full shadow-[0_20px_60px_rgba(0,0,0,0.5)] animate-[fadeInScale_0.2s_ease-out]" onClick={e => e.stopPropagation()}>
         <div ref={printRef}>
           <div className="text-center mb-3">
             <div className="font-bold text-lg">{tournamentName}</div>
             <div className="text-xs text-gray-500">Poker Tournament Manager</div>
           </div>
-          <div className="border-t border-dashed border-gray-400 my-3" />
+          <div className="border-t border-dashed border-gray-300 my-3" />
           <div className="text-center font-bold text-2xl mb-2">{typeLabel}</div>
           <div className="space-y-1 text-sm">
             <div className="flex justify-between"><span>Ticket #:</span><span className="font-bold">{ticketNumber}</span></div>
@@ -74,22 +74,22 @@ export default function TicketPreview({ ticket, tournamentName, startingChips, o
             {ticket.table_number && <div className="flex justify-between"><span>Table:</span><span>{ticket.table_number}</span></div>}
             {ticket.seat_number && <div className="flex justify-between"><span>Seat:</span><span>{ticket.seat_number}</span></div>}
           </div>
-          <div className="border-t border-dashed border-gray-400 my-3" />
+          <div className="border-t border-dashed border-gray-300 my-3" />
           <div className="text-center text-xs text-gray-500">
             {new Date(ticket.created_at).toLocaleString()}
           </div>
         </div>
 
-        <div className="flex gap-3 mt-4">
+        <div className="flex gap-3 mt-5">
           <button
             onClick={handlePrint}
-            className="flex-1 bg-[var(--casino-dark)] text-white py-2 rounded-lg font-semibold hover:bg-gray-800"
+            className="flex-1 bg-gray-900 text-white py-2.5 rounded-xl font-bold text-sm hover:bg-gray-800 shadow-md active:scale-[0.97] transition-all uppercase tracking-wider"
           >
             Print
           </button>
           <button
             onClick={onClose}
-            className="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300"
+            className="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-xl hover:bg-gray-200 shadow-sm active:scale-[0.97] transition-all text-sm font-medium"
           >
             Close
           </button>

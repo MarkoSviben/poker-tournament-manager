@@ -85,11 +85,11 @@ export default function TournamentDisplayPage() {
   const prizePool = Math.max(tournament.gtd, totalMoney - rake);
 
   return (
-    <div className="min-h-screen bg-[var(--casino-dark)] flex flex-col">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_center,var(--casino-green)_0%,var(--casino-dark)_70%)] flex flex-col">
       {/* Top bar */}
-      <div className="bg-[var(--casino-green)] border-b border-[var(--casino-gold)]/30 px-6 py-3 flex items-center justify-between">
+      <div className="bg-[var(--casino-green)]/80 backdrop-blur-xl border-b border-white/[0.06] px-6 py-3 flex items-center justify-between shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
         <h1 className="text-2xl font-bold text-[var(--casino-gold)] tracking-wider">{tournament.name}</h1>
-        <div className="text-xl font-mono text-white">
+        <div className="text-xl font-mono text-white tabular-nums">
           {clock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
         </div>
       </div>
@@ -98,7 +98,7 @@ export default function TournamentDisplayPage() {
       <div className="flex-1 flex flex-col items-center justify-center p-8">
         {/* Status badge */}
         {tournament.status === 'paused' && (
-          <div className="text-3xl font-bold text-yellow-400 mb-4 animate-pulse">PAUSED</div>
+          <div className="text-3xl font-bold text-yellow-400 mb-4 animate-pulse" style={{ textShadow: '0 0 30px rgba(250,204,21,0.4)' }}>PAUSED</div>
         )}
         {tournament.status === 'finished' && (
           <div className="text-3xl font-bold text-gray-400 mb-4">FINISHED</div>
@@ -106,11 +106,11 @@ export default function TournamentDisplayPage() {
 
         {/* Break or Level info */}
         {currentLevel?.is_break ? (
-          <div className="text-5xl font-bold text-[var(--casino-gold)] mb-6">BREAK</div>
+          <div className="text-5xl font-bold text-[var(--casino-gold)] mb-6" style={{ textShadow: '0 0 40px rgba(212,175,55,0.4)' }}>BREAK</div>
         ) : (
           <div className="text-center mb-4">
-            <div className="text-xl text-gray-400 mb-2">Level {tournament.current_level}</div>
-            <div className="text-5xl md:text-7xl font-bold text-white mb-2">
+            <div className="text-xl text-gray-400 mb-2 uppercase tracking-wider font-medium">Level {tournament.current_level}</div>
+            <div className="text-5xl md:text-7xl font-bold text-white mb-2" style={{ textShadow: '0 0 30px rgba(255,255,255,0.1)' }}>
               {currentLevel ? `${currentLevel.small_blind.toLocaleString()} / ${currentLevel.big_blind.toLocaleString()}` : '-'}
             </div>
             {currentLevel && currentLevel.ante > 0 && (
@@ -120,11 +120,14 @@ export default function TournamentDisplayPage() {
         )}
 
         {/* Timer */}
-        <div className={`text-8xl md:text-[12rem] font-mono font-bold my-6 leading-none ${
-          timer.levelTimeRemaining < 60 ? 'text-[var(--casino-red)]' :
-          timer.levelTimeRemaining < 120 ? 'text-yellow-400' :
-          'text-[var(--casino-gold)]'
-        }`}>
+        <div
+          className={`text-8xl md:text-[12rem] font-mono font-bold my-6 leading-none tabular-nums ${
+            timer.levelTimeRemaining < 60 ? 'text-[var(--casino-red)]' :
+            timer.levelTimeRemaining < 120 ? 'text-yellow-400' :
+            'text-[var(--casino-gold)]'
+          }`}
+          style={{ textShadow: '0 0 60px currentColor' }}
+        >
           {formatTime(timer.levelTimeRemaining)}
         </div>
 
@@ -138,41 +141,28 @@ export default function TournamentDisplayPage() {
       </div>
 
       {/* Bottom stats bar */}
-      <div className="bg-[var(--casino-green)] border-t border-[var(--casino-gold)]/30 px-6 py-4">
+      <div className="bg-[var(--casino-green)]/80 backdrop-blur-xl border-t border-white/[0.06] px-6 py-4 shadow-[0_-4px_20px_rgba(0,0,0,0.3)]">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-6">
-          <div className="text-center">
-            <div className="text-xs text-gray-500 uppercase">Players</div>
-            <div className="text-2xl font-bold text-white">{activeEntries.length} / {totalEntries}</div>
-          </div>
-          <div className="text-center">
-            <div className="text-xs text-gray-500 uppercase">Prize Pool</div>
-            <div className="text-2xl font-bold text-[var(--casino-gold)]">{formatMoney(prizePool)}</div>
-          </div>
-          <div className="text-center">
-            <div className="text-xs text-gray-500 uppercase">Rebuys</div>
-            <div className="text-2xl font-bold text-white">{totalRebuys}</div>
-          </div>
-          <div className="text-center">
-            <div className="text-xs text-gray-500 uppercase">Add-ons</div>
-            <div className="text-2xl font-bold text-white">{totalAddons}</div>
-          </div>
-          <div className="text-center">
-            <div className="text-xs text-gray-500 uppercase">Elapsed</div>
-            <div className="text-2xl font-bold text-white">{formatTime(timer.totalElapsed)}</div>
-          </div>
-          <div className="text-center">
-            <div className="text-xs text-gray-500 uppercase">Avg Stack</div>
-            <div className="text-2xl font-bold text-white">
-              {activeEntries.length > 0
-                ? Math.round(
-                    (totalEntries * tournament.starting_chips +
-                     totalRebuys * (tournament.rebuy_cost > 0 ? tournament.starting_chips : 0) +
-                     totalAddons * (tournament.addon_cost > 0 ? tournament.starting_chips : 0)) /
-                    activeEntries.length
-                  ).toLocaleString()
-                : '0'}
+          {[
+            { label: 'Players', value: `${activeEntries.length} / ${totalEntries}`, gold: false },
+            { label: 'Prize Pool', value: formatMoney(prizePool), gold: true },
+            { label: 'Rebuys', value: totalRebuys, gold: false },
+            { label: 'Add-ons', value: totalAddons, gold: false },
+            { label: 'Elapsed', value: formatTime(timer.totalElapsed), gold: false },
+            { label: 'Avg Stack', value: activeEntries.length > 0
+              ? Math.round(
+                  (totalEntries * tournament.starting_chips +
+                   totalRebuys * (tournament.rebuy_cost > 0 ? tournament.starting_chips : 0) +
+                   totalAddons * (tournament.addon_cost > 0 ? tournament.starting_chips : 0)) /
+                  activeEntries.length
+                ).toLocaleString()
+              : '0', gold: false },
+          ].map((stat, i) => (
+            <div key={i} className="text-center">
+              <div className="text-xs text-gray-500 uppercase tracking-wider font-medium">{stat.label}</div>
+              <div className={`text-2xl font-bold ${stat.gold ? 'text-[var(--casino-gold)]' : 'text-white'}`}>{stat.value}</div>
             </div>
-          </div>
+          ))}
         </div>
       </div>
     </div>
